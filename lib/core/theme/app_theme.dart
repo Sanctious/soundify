@@ -170,6 +170,32 @@ abstract final class AppTheme {
               : AppColors.border,
         ),
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: AppColors.muted,
+        indicatorShape: shape,
+        height: 64,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (s) => TextStyle(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFallback,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: s.contains(WidgetState.selected)
+                ? AppColors.foreground
+                : AppColors.mutedForeground,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (s) => IconThemeData(
+            size: 22,
+            color: s.contains(WidgetState.selected)
+                ? AppColors.primary
+                : AppColors.mutedForeground,
+          ),
+        ),
+      ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.primary,
       ),

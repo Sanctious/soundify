@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'core/providers.dart';
 import 'core/storage/app_preferences.dart';
+import 'features/player/data/playback_controller.dart';
 
-/// Loads preferences and launches the app inside a Riverpod scope.
+/// Starts the audio service, loads preferences and launches the app.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await PlaybackController.initBackground();
   final prefs = await AppPreferences.load();
   runApp(
     ProviderScope(

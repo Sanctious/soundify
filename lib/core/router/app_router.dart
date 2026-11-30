@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,11 +9,17 @@ import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/session_controller.dart';
 import '../../features/auth/presentation/unlock_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/library/presentation/library_screen.dart';
 import '../../features/onboarding/presentation/onboarding_controller.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/player/presentation/player_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/search/presentation/search_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
+import '../../shared/shell/app_shell.dart';
 import 'app_routes.dart';
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -21,6 +27,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(onboardingSeenProvider, (_, _) => refresh.value++);
 
   final router = GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
     redirect: (context, state) => resolveRedirect(
@@ -61,13 +68,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.unlock,
         builder: (context, state) => const UnlockScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const HomeScreen(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(navigationShell: shell),
+        branches: [
+          _branch(AppRoutes.home, const HomeScreen()),
+          _branch(AppRoutes.search, const SearchScreen()),
+          _branch(AppRoutes.library, const LibraryScreen()),
+          _branch(AppRoutes.profile, const ProfileScreen()),
+        ],
       ),
       GoRoute(
-        path: AppRoutes.profile,
-        builder: (context, state) => const ProfileScreen(),
+        path: AppRoutes.player,
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) => CustomTransitionPage(
+          key: state.pageKey,
+          child: const PlayerScreen(),
+          transitionsBuilder: (context, animation, _, child) => SlideTransition(
+            position: Tween(
+              begin: const Offset(0, 1),
+              end: Offset.zero,
+            ).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
+            child: child,
+          ),
+        ),
       ),
     ],
   );
@@ -78,6 +101,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+StatefulShellBranch _branch(String path, Widget screen) => StatefulShellBranch(
+  routes: [GoRoute(path: path, builder: (context, state) => screen)],
+);
 
 /// Decides where [location] should redirect for the given session state.
 @visibleForTesting
