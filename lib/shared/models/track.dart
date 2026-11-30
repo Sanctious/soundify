@@ -12,16 +12,19 @@ class Track {
   });
 
   /// Parses a track from the server JSON shape.
-  factory Track.fromJson(Map<String, dynamic> json) => Track(
-    id: json['id'] as String,
-    title: json['title'] as String? ?? '',
-    artist: json['artist'] as String? ?? '',
-    album: json['album'] as String? ?? '',
-    coverUrl: json['cover_url'] as String? ?? '',
-    duration: Duration(seconds: (json['duration'] as num?)?.toInt() ?? 0),
-    streamUrl: json['stream_url'] as String? ?? '',
-    isFavorite: json['is_favorite'] as bool? ?? false,
-  );
+  ///
+  /// [isFavorite] overrides the payload for lists that omit `is_favorite`.
+  factory Track.fromJson(Map<String, dynamic> json, {bool? isFavorite}) =>
+      Track(
+        id: json['id'] as String,
+        title: json['title'] as String? ?? '',
+        artist: json['artist'] as String? ?? '',
+        album: json['album'] as String? ?? '',
+        coverUrl: json['cover_url'] as String? ?? '',
+        duration: Duration(seconds: (json['duration'] as num?)?.toInt() ?? 0),
+        streamUrl: json['stream_url'] as String? ?? '',
+        isFavorite: isFavorite ?? json['is_favorite'] as bool? ?? false,
+      );
 
   final String id;
   final String title;

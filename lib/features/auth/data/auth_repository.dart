@@ -70,6 +70,13 @@ class AuthRepository {
   /// Fetches the current profile.
   Future<User> me() => _api.me();
 
+  /// Updates the display name and/or avatar URL.
+  Future<User> updateProfile({String? displayName, String? avatarUrl}) =>
+      _api.updateProfile(
+        displayName: displayName?.trim(),
+        avatarUrl: avatarUrl?.trim(),
+      );
+
   /// Revokes the session on the server when possible and clears local tokens.
   Future<void> logout() async {
     final tokens = await _tokens.read();

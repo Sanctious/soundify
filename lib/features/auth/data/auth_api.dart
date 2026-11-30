@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-import '../../../core/network/error_mapper.dart';
+import '../../../core/network/api_guard.dart';
 import '../../../core/network/request_flags.dart';
 import '../../../shared/models/token_pair.dart';
 import '../../../shared/models/user.dart';
@@ -31,7 +31,7 @@ class AuthApi {
   Future<({TokenPair tokens, User user})> login(
     String email,
     String password,
-  ) => _call(() async {
+  ) => guardApi(() async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/auth/login',
       data: {'email': email, 'password': password},
@@ -50,7 +50,7 @@ class AuthApi {
     required String username,
     required String password,
     String? displayName,
-  }) => _call(
+  }) => guardApi(
     () => _dio.post<dynamic>(
       '/auth/register',
       data: {
@@ -65,7 +65,7 @@ class AuthApi {
   );
 
   /// Sends a new account verification code to [email].
-  Future<OtpTicket> requestOtp(String email) => _call(() async {
+  Future<OtpTicket> requestOtp(String email) => guardApi(() async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/auth/otp/request',
       data: {'email': email},
@@ -75,7 +75,7 @@ class AuthApi {
   });
 
   /// Verifies the account; returns tokens only if the server issues them.
-  Future<TokenPair?> verifyOtp(String email, String code) => _call(() async {
+  Future<TokenPair?> verifyOtp(String email, String code) => guardApi(() async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/auth/otp/verify',
       data: {'email': email, 'code': code},
@@ -90,7 +90,7 @@ class AuthApi {
   });
 
   /// Sends a password reset code to [email].
-  Future<OtpTicket> requestPasswordReset(String email) => _call(() async {
+  Future<OtpTicket> requestPasswordReset(String email) => guardApi(() async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/auth/password/reset/request',
       data: {'email': email},
@@ -104,7 +104,7 @@ class AuthApi {
     required String email,
     required String code,
     required String newPassword,
-  }) => _call(
+  }) => guardApi(
     () => _dio.post<dynamic>(
       '/auth/password/reset/confirm',
       data: {'email': email, 'code': code, 'new_password': newPassword},
@@ -113,21 +113,23 @@ class AuthApi {
   );
 
   /// Revokes the current access token and the given [refresh] token.
-  Future<void> logout(String refresh) => _call(
+  Future<void> logout(String refresh) => guardApi(
     () => _dio.post<dynamic>('/auth/logout', data: {'refresh': refresh}),
   );
 
   /// Fetches the signed-in user's profile.
-  Future<User> me() => _call(() async {
+  Future<User> me() => guardApi(() async {
     final res = await _dio.get<Map<String, dynamic>>('/users/me');
     return User.fromJson(res.data!);
   });
 
-  Future<T> _call<T>(Future<T> Function() request) async {
-    try {
-      return await request();
-    } on Object catch (e) {
-      throw ErrorMapper.map(e);
-    }
-  }
+  /// Updates the display name and/or avatar; omitted fields stay unchanged.
+  Future<User> updateProfile({String? displayName, String? avatarUrl}) =>
+      guardApi(() async {
+        final res = await _dio.patch<Map<String, dynamic>>(
+          '/users/me',
+          data: {'display_name': ?displayName, 'avatar_url': ?avatarUrl},
+        );
+        return User.fromJson(res.data!);
+      });
 }

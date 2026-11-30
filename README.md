@@ -18,6 +18,15 @@ flutter pub get
 flutter run
 ```
 
+## Tests
+
+```bash
+flutter test                      # offline unit tests
+SOUNDIFY_LIVE=1 flutter test test/live                      # catalog against the real server
+SOUNDIFY_LIVE=1 SOUNDIFY_EMAIL=you@example.com SOUNDIFY_PASSWORD=... \
+  flutter test test/live          # also favorites, playlists and profile (cleans up after itself)
+```
+
 ## Release build (arm64-v8a)
 
 ```bash
