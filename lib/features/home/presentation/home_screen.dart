@@ -112,7 +112,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ],
                 ),
-                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 24 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                ),
               ],
             ),
           ),

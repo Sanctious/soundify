@@ -9,7 +9,7 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../shared/widgets/cover_image.dart';
 import '../player_providers.dart';
 
-/// Compact player bar shown above the navigation bar while a track is loaded.
+/// Compact player bar shown in the dock while a track is loaded.
 class MiniPlayer extends ConsumerWidget {
   const MiniPlayer({super.key});
 
@@ -22,57 +22,52 @@ class MiniPlayer extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Material(
-      color: AppColors.surface,
+      color: Colors.transparent,
       child: InkWell(
         onTap: () => context.push(AppRoutes.player),
-        child: Container(
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: AppColors.border)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const _MiniProgress(),
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
-                child: Row(
-                  children: [
-                    CoverImage(url: track.coverUrl, size: 44),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            track.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const _MiniProgress(),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
+              child: Row(
+                children: [
+                  CoverImage(url: track.coverUrl, size: 44),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          track.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w500,
                           ),
-                          Text(
-                            track.artist,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: AppColors.mutedForeground,
-                            ),
+                        ),
+                        Text(
+                          track.artist,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.mutedForeground,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const _PlayPauseButton(),
-                    IconButton(
-                      tooltip: 'بعدی',
-                      onPressed: controller.next,
-                      icon: const Icon(AppIcons.skipForwardFill, size: 22),
-                    ),
-                  ],
-                ),
+                  ),
+                  const _PlayPauseButton(),
+                  IconButton(
+                    tooltip: 'بعدی',
+                    onPressed: controller.next,
+                    icon: const Icon(AppIcons.skipForwardFill, size: 22),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -36,7 +36,7 @@ class PlaybackController {
     androidNotificationChannelId: 'ir.soundify.app.playback',
     androidNotificationChannelName: 'پخش موسیقی',
     androidNotificationIcon: 'drawable/ic_stat_soundify',
-    androidNotificationOngoing: true,
+    androidStopForegroundOnPause: true,
   );
 
   /// Configures audio focus so calls and unplugged headphones pause playback.

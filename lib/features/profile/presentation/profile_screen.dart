@@ -7,6 +7,7 @@ import '../../../core/security/device_security_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../../../core/widgets/app_switch.dart';
 import '../../../shared/models/user.dart';
 import '../../auth/presentation/session_controller.dart';
 
@@ -45,7 +46,12 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('پروفایل')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          16 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           user.when(
             data: (u) => _UserCard(user: u),
@@ -178,16 +184,20 @@ class _BiometricTileState extends ConsumerState<_BiometricTile> {
     final enabled = ref.watch(biometricEnabledProvider);
     final available = ref.watch(biometricAvailableProvider).value ?? false;
     return Card(
-      child: SwitchListTile(
-        secondary: const Icon(AppIcons.fingerprint),
+      child: ListTile(
+        leading: const Icon(AppIcons.fingerprint),
         title: const Text('ورود با اثر انگشت یا چهره'),
         subtitle: Text(
           available
               ? 'هنگام باز کردن برنامه هویت شما تأیید می‌شود'
               : 'این دستگاه از ورود بیومتریک پشتیبانی نمی‌کند',
         ),
-        value: enabled,
-        onChanged: available && !_busy ? _toggle : null,
+        enabled: available && !_busy,
+        onTap: () => _toggle(!enabled),
+        trailing: AppSwitch(
+          value: enabled,
+          onChanged: available && !_busy ? _toggle : null,
+        ),
       ),
     );
   }
