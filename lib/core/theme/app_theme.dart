@@ -4,7 +4,11 @@ import 'app_colors.dart';
 
 /// Builds the app-wide Material theme.
 abstract final class AppTheme {
-  static const String fontFamily = 'Vazirmatn';
+  static const String fontFamily = 'Recursive';
+  static const String persianFontFamily = 'Kalameh';
+  static const List<String> fontFallback = [persianFontFamily];
+
+  static const String monoFontFamily = 'RecursiveMono';
 
   /// Returns the dark theme used throughout the app.
   static ThemeData dark() {
@@ -27,6 +31,7 @@ abstract final class AppTheme {
       brightness: Brightness.dark,
       colorScheme: scheme,
       fontFamily: fontFamily,
+      fontFamilyFallback: fontFallback,
       scaffoldBackgroundColor: AppColors.background,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.background,
@@ -49,6 +54,7 @@ abstract final class AppTheme {
           ),
           textStyle: const TextStyle(
             fontFamily: fontFamily,
+            fontFamilyFallback: fontFallback,
             fontWeight: FontWeight.w700,
             fontSize: 16,
           ),

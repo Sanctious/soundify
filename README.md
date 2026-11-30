@@ -72,4 +72,6 @@ Each feature has `data/` (API calls, repositories) and `presentation/` (screens,
 | smooth_page_indicator | Onboarding slider indicator |
 | intl, flutter_localizations | Persian locale and RTL |
 
-Font: [Vazirmatn](https://github.com/rastikerdar/vazirmatn) (OFL).
+Fonts:
+- [Recursive](https://github.com/arrowtype/recursive) (OFL, subset to Latin) for Latin text and `RecursiveMono` for playback time.
+- Kalameh ([fontiran.com](https://fontiran.com)) for Persian text, used as the fallback for glyphs Recursive lacks.

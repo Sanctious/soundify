@@ -37,10 +37,20 @@ flutter:
     - assets/images/
 
   fonts:
-    - family: Vazirmatn
+    - family: Recursive
       fonts:
-        - asset: assets/fonts/Vazirmatn-Regular.ttf
-        - asset: assets/fonts/Vazirmatn-Medium.ttf
+        - asset: assets/fonts/Recursive-Regular.ttf
+        - asset: assets/fonts/Recursive-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Vazirmatn-Bold.ttf
+        - asset: assets/fonts/Recursive-Bold.ttf
+          weight: 700
+    - family: RecursiveMono
+      fonts:
+        - asset: assets/fonts/RecursiveMono-Regular.ttf
+    - family: Kalameh
+      fonts:
+        - asset: assets/fonts/Kalameh-Regular.ttf
+        - asset: assets/fonts/Kalameh-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Kalameh-Bold.ttf
           weight: 700
