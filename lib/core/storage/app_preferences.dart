@@ -7,10 +7,12 @@ class AppPreferences {
   static const String _onboardingSeenKey = 'onboarding_seen';
   static const String _biometricEnabledKey = 'biometric_enabled';
   static const String _biometricOfferedKey = 'biometric_offered';
+  static const String _recentSearchesKey = 'recent_searches';
   static const Set<String> keys = {
     _onboardingSeenKey,
     _biometricEnabledKey,
     _biometricOfferedKey,
+    _recentSearchesKey,
   };
 
   final SharedPreferencesWithCache _prefs;
@@ -32,4 +34,9 @@ class AppPreferences {
   bool get biometricOffered => _prefs.getBool(_biometricOfferedKey) ?? false;
   Future<void> setBiometricOffered() =>
       _prefs.setBool(_biometricOfferedKey, true);
+
+  List<String> get recentSearches =>
+      _prefs.getStringList(_recentSearchesKey) ?? const [];
+  Future<void> setRecentSearches(List<String> value) =>
+      _prefs.setStringList(_recentSearchesKey, value);
 }

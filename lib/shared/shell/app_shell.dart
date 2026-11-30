@@ -14,7 +14,10 @@ import '../../features/player/presentation/widgets/mini_player.dart';
 /// Tab names appear as tooltips on long press.
 ///
 /// The body extends behind the now-playing card, so screens pad their scroll
-/// content by the bottom inset.
+/// content by the bottom inset. The card hides while the keyboard is open.
+///
+/// Tab padding is derived from the scaffold body's [MediaQuery], which has the
+/// keyboard inset already consumed, so tab scaffolds do not resize twice.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -41,6 +44,7 @@ class AppShell extends ConsumerWidget {
     final hasTrack = ref.watch(
       currentTrackProvider.select((t) => t.value != null),
     );
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
       extendBody: true,
@@ -74,20 +78,23 @@ class AppShell extends ConsumerWidget {
             ),
           ),
           Expanded(
-            child: MediaQuery.removePadding(
-              context: context,
-              removeTop: true,
-              child: navigationShell,
+            child: Builder(
+              builder: (bodyContext) => MediaQuery.removePadding(
+                context: bodyContext,
+                removeTop: true,
+                child: navigationShell,
+              ),
             ),
           ),
         ],
       ),
-      bottomNavigationBar: hasTrack
-          ? const SafeArea(
-              minimum: EdgeInsets.fromLTRB(12, 0, 12, 12),
-              child: _DockCard(child: MiniPlayer()),
-            )
-          : null,
+      bottomNavigationBar: Offstage(
+        offstage: !hasTrack || keyboardOpen,
+        child: const SafeArea(
+          minimum: EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: _DockCard(child: MiniPlayer()),
+        ),
+      ),
     );
   }
 }
@@ -122,7 +129,8 @@ class _TabPagerState extends State<TabPager> {
   void didUpdateWidget(TabPager oldWidget) {
     super.didUpdateWidget(oldWidget);
     final page = _controller.hasClients ? _controller.page?.round() : null;
-    if (page != null && page != widget.currentIndex && !_animating) {
+    if (widget.currentIndex != oldWidget.currentIndex &&
+        page != widget.currentIndex) {
       _animating = true;
       _controller
           .animateToPage(

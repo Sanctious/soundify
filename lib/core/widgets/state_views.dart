@@ -5,20 +5,20 @@ import '../network/error_mapper.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 
-/// Centered spinner for a loading screen or section.
+/// Centered fixed-size spinner for a loading screen or section.
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
   @override
   Widget build(BuildContext context) => const Center(
-    child: Padding(
-      padding: EdgeInsets.all(32),
+    child: SizedBox.square(
+      dimension: 28,
       child: CircularProgressIndicator(strokeWidth: 2.5),
     ),
   );
 }
 
-/// Placeholder shown when a list has no items.
+/// Placeholder shown when a list has no items; scrolls when space is short.
 class EmptyView extends StatelessWidget {
   const EmptyView({
     super.key,
@@ -37,7 +37,7 @@ class EmptyView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,

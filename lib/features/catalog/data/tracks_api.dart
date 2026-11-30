@@ -29,6 +29,8 @@ class TracksApi {
 
   /// Lists tracks, optionally searching by [query] or filtering by [artist].
   ///
+  /// [cancelToken] aborts the request when a newer search supersedes it.
+  ///
   /// Searches can be slow on the first lookup of a term because the server
   /// fetches missing results from its upstream source.
   Future<Paginated<Track>> list({
@@ -37,6 +39,7 @@ class TracksApi {
     TrackOrdering ordering = TrackOrdering.newest,
     int page = 1,
     int pageSize = 20,
+    CancelToken? cancelToken,
   }) => guardApi(() async {
     final q = query?.trim();
     final res = await _dio.get<Map<String, dynamic>>(
@@ -51,6 +54,7 @@ class TracksApi {
       options: (q != null && q.isNotEmpty)
           ? Options(receiveTimeout: _searchTimeout)
           : null,
+      cancelToken: cancelToken,
     );
     return Paginated.fromJson(res.data!, Track.fromJson);
   });
