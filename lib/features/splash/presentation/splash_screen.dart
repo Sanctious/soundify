@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Launch screen showing the app logo while startup state is resolved.
 class SplashScreen extends StatelessWidget {
@@ -15,7 +16,7 @@ class SplashScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.graphic_eq_rounded,
+              AppIcons.waveformFill,
               size: 88,
               color: theme.colorScheme.primary,
             ),

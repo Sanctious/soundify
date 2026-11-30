@@ -74,4 +74,5 @@ Each feature has `data/` (API calls, repositories) and `presentation/` (screens,
 
 Fonts:
 - [Recursive](https://github.com/arrowtype/recursive) (OFL, subset to Latin) for Latin text and `RecursiveMono` for playback time.
+- [Phosphor Icons](https://phosphoricons.com) (MIT), bundled as Regular and Fill icon fonts and exposed through `AppIcons`.
 - Kalameh ([fontiran.com](https://fontiran.com)) for Persian text, used as the fallback for glyphs Recursive lacks.
