@@ -1,0 +1,283 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/providers.dart';
+import '../../../core/security/biometric_service.dart';
+import '../../../core/security/device_security_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/app_snackbar.dart';
+import '../../../shared/models/user.dart';
+import '../../auth/presentation/session_controller.dart';
+
+/// User profile with biometric and device security settings.
+class ProfileScreen extends ConsumerWidget {
+  const ProfileScreen({super.key});
+
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('خروج از حساب'),
+        content: const Text('آیا می‌خواهید از حساب کاربری خود خارج شوید؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('انصراف'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.danger,
+              minimumSize: const Size(88, 44),
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('خروج'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await ref.read(sessionControllerProvider.notifier).logout();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('پروفایل')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          user.when(
+            data: (u) => _UserCard(user: u),
+            loading: () => const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+            error: (e, _) => ListTile(
+              leading: const Icon(AppIcons.warningCircle),
+              title: const Text('دریافت پروفایل ناموفق بود'),
+              trailing: IconButton(
+                icon: const Icon(AppIcons.arrowClockwise),
+                onPressed: () => ref.invalidate(currentUserProvider),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          const _SectionTitle('امنیت'),
+          const _BiometricTile(),
+          const _DeviceSecurityCard(),
+          const SizedBox(height: 24),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.danger,
+              minimumSize: const Size.fromHeight(52),
+              side: const BorderSide(color: AppColors.danger),
+            ),
+            icon: const Icon(AppIcons.signOut),
+            label: const Text('خروج از حساب'),
+            onPressed: () => _confirmLogout(context, ref),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UserCard extends StatelessWidget {
+  const _UserCard({required this.user});
+
+  final User user;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        CircleAvatar(
+          radius: 44,
+          backgroundColor: AppColors.muted,
+          backgroundImage: user.avatarUrl != null
+              ? NetworkImage(user.avatarUrl!)
+              : null,
+          child: user.avatarUrl == null
+              ? const Icon(
+                  AppIcons.userFill,
+                  size: 44,
+                  color: AppColors.primary,
+                )
+              : null,
+        ),
+        const SizedBox(height: 12),
+        Text(user.name, style: theme.textTheme.titleLarge),
+        const SizedBox(height: 4),
+        Text(
+          user.email,
+          textDirection: TextDirection.ltr,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        Text(
+          '@${user.username}',
+          textDirection: TextDirection.ltr,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
+class _BiometricTile extends ConsumerStatefulWidget {
+  const _BiometricTile();
+
+  @override
+  ConsumerState<_BiometricTile> createState() => _BiometricTileState();
+}
+
+class _BiometricTileState extends ConsumerState<_BiometricTile> {
+  bool _busy = false;
+
+  Future<void> _toggle(bool value) async {
+    setState(() => _busy = true);
+    final controller = ref.read(biometricEnabledProvider.notifier);
+    if (value) {
+      final result = await controller.enable();
+      if (mounted &&
+          result != BiometricResult.success &&
+          result != BiometricResult.cancelled) {
+        AppSnackbar.error(context, BiometricService.messageFor(result));
+      }
+    } else {
+      await controller.disable();
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = ref.watch(biometricEnabledProvider);
+    final available = ref.watch(biometricAvailableProvider).value ?? false;
+    return Card(
+      child: SwitchListTile(
+        secondary: const Icon(AppIcons.fingerprint),
+        title: const Text('ورود با اثر انگشت یا چهره'),
+        subtitle: Text(
+          available
+              ? 'هنگام باز کردن برنامه هویت شما تأیید می‌شود'
+              : 'این دستگاه از ورود بیومتریک پشتیبانی نمی‌کند',
+        ),
+        value: enabled,
+        onChanged: available && !_busy ? _toggle : null,
+      ),
+    );
+  }
+}
+
+class _DeviceSecurityCard extends ConsumerWidget {
+  const _DeviceSecurityCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final report = ref.watch(deviceSecurityProvider);
+    return Card(
+      child: report.when(
+        loading: () => const ListTile(
+          leading: SizedBox.square(
+            dimension: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          title: Text('در حال بررسی امنیت دستگاه…'),
+        ),
+        error: (_, _) => const ListTile(
+          leading: Icon(AppIcons.warningCircle),
+          title: Text('بررسی امنیت دستگاه ممکن نشد'),
+        ),
+        data: (r) => _DeviceSecurityDetails(report: r),
+      ),
+    );
+  }
+}
+
+class _DeviceSecurityDetails extends StatelessWidget {
+  const _DeviceSecurityDetails({required this.report});
+
+  final DeviceSecurityReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        ListTile(
+          leading: Icon(
+            report.isCompromised
+                ? AppIcons.shieldWarningFill
+                : AppIcons.shieldCheckFill,
+            color: report.isCompromised ? AppColors.danger : AppColors.primary,
+          ),
+          title: const Text('وضعیت امنیتی دستگاه'),
+          subtitle: Text(report.isCompromised ? 'ناامن' : 'امن'),
+        ),
+        _CheckRow(label: 'روت (Root)', detected: report.isRooted),
+        _CheckRow(label: 'شبیه‌ساز (Emulator)', detected: report.isEmulator),
+        _CheckRow(
+          label: 'حالت توسعه‌دهنده',
+          detected: report.isDeveloperMode,
+          warning: false,
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+}
+
+class _CheckRow extends StatelessWidget {
+  const _CheckRow({
+    required this.label,
+    required this.detected,
+    this.warning = true,
+  });
+
+  final String label;
+  final bool detected;
+  final bool warning;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = !detected
+        ? AppColors.primary
+        : (warning ? AppColors.danger : AppColors.mutedForeground);
+    return ListTile(
+      dense: true,
+      leading: Icon(
+        detected ? AppIcons.warningCircle : AppIcons.checkFill,
+        color: color,
+        size: 20,
+      ),
+      title: Text(label),
+      trailing: Text(
+        detected ? 'شناسایی شد' : 'شناسایی نشد',
+        style: TextStyle(color: color),
+      ),
+    );
+  }
+}

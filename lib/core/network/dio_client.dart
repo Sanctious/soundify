@@ -2,10 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../config/app_config.dart';
+import '../storage/token_storage.dart';
+import 'auth_interceptor.dart';
 
-/// Factory for the configured [Dio] instance used by all API calls.
+/// Factory for the configured [Dio] instances used by all API calls.
 abstract final class DioClient {
-  /// Creates a [Dio] with base URL, timeouts, JSON headers and the given [interceptors].
+  /// Creates a [Dio] with base URL, timeouts, JSON headers and debug logging.
   static Dio create({List<Interceptor> interceptors = const []}) {
     final dio = Dio(
       BaseOptions(
@@ -23,13 +25,31 @@ abstract final class DioClient {
     if (kDebugMode) {
       dio.interceptors.add(
         LogInterceptor(
-          requestBody: true,
+          requestBody: false,
           responseBody: false,
           requestHeader: false,
           logPrint: (line) => debugPrint(line.toString()),
         ),
       );
     }
+    return dio;
+  }
+
+  /// Creates the API client with token injection and automatic refresh.
+  static Dio createAuthenticated({
+    required TokenStorage storage,
+    required void Function() onSessionExpired,
+  }) {
+    final dio = create();
+    dio.interceptors.insert(
+      0,
+      AuthInterceptor(
+        dio: dio,
+        refreshDio: create(),
+        storage: storage,
+        onSessionExpired: onSessionExpired,
+      ),
+    );
     return dio;
   }
 }

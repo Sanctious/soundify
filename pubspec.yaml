@@ -21,6 +21,7 @@ dependencies:
   just_audio: ^0.10.6
   just_audio_background: ^0.0.1-beta.17
   local_auth: ^3.0.2
+  local_auth_android: ^2.3.0
   safe_device: ^1.4.1
   shared_preferences: ^2.5.6
   smooth_page_indicator: ^3.0.0

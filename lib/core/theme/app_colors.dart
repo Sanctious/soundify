@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 
-/// Color palette of the dark Soundify theme.
+/// Dark slate palette with a pastel green primary.
 abstract final class AppColors {
-  static const Color primary = Color(0xFF1ED760);
-  static const Color background = Color(0xFF0E0E10);
-  static const Color surface = Color(0xFF18181B);
-  static const Color surfaceHigh = Color(0xFF242428);
-  static const Color textPrimary = Color(0xFFF4F4F5);
-  static const Color textSecondary = Color(0xFFA1A1AA);
-  static const Color error = Color(0xFFF87171);
+  static const Color background = Color(0xFF24272A);
+  static const Color surface = Color(0xFF2B2F33);
+  static const Color muted = Color(0xFF353A3F);
+  static const Color border = Color(0xFF3C4248);
+  static const Color borderStrong = Color(0xFF636A71);
+  static const Color foreground = Color(0xFFE9EDF1);
+  static const Color mutedForeground = Color(0xFF9EA6AD);
+  static const Color primary = Color(0xFFA1DFB6);
+  static const Color primaryHover = Color(0xFFB5EEC8);
+  static const Color primaryForeground = Color(0xFF15291D);
+  static const Color ring = Color(0xFF8BCCA1);
+  static const Color accent = Color(0xFFFFBAA1);
+  static const Color accentForeground = Color(0xFF3E2015);
+  static const Color danger = Color(0xFFF69B94);
+  static const Color dangerForeground = Color(0xFF391917);
 }
