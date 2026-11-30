@@ -61,3 +61,7 @@ flutter:
     - family: PhosphorFill
       fonts:
         - asset: assets/fonts/Phosphor-Fill.ttf
+
+dependency_overrides:
+  just_audio_background:
+    path: third_party/just_audio_background

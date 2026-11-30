@@ -68,8 +68,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.unlock,
         builder: (context, state) => const UnlockScreen(),
       ),
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
+        navigatorContainerBuilder: (context, shell, children) => TabPager(
+          currentIndex: shell.currentIndex,
+          onPageChanged: shell.goBranch,
+          children: children,
+        ),
         branches: [
           _branch(AppRoutes.home, const HomeScreen()),
           _branch(AppRoutes.search, const SearchScreen()),

@@ -9,12 +9,12 @@ import '../../core/widgets/app_snackbar.dart';
 import '../../features/player/presentation/player_providers.dart';
 import '../../features/player/presentation/widgets/mini_player.dart';
 
-/// Tab scaffold with a floating mini player card and a compact icon-only tab bar.
+/// Tab scaffold with a compact icon-only tab bar on top and the now-playing card at the bottom.
 ///
 /// Tab names appear as tooltips on long press.
 ///
-/// The body extends behind the dock; screens pad their scroll content by the
-/// bottom inset from [MediaQuery].
+/// The body extends behind the now-playing card, so screens pad their scroll
+/// content by the bottom inset.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -38,48 +38,138 @@ class AppShell extends ConsumerWidget {
         AppSnackbar.error(context, 'پخش این آهنگ ممکن نشد.');
       }
     });
-
     final hasTrack = ref.watch(
       currentTrackProvider.select((t) => t.value != null),
     );
 
     return Scaffold(
       extendBody: true,
-      body: navigationShell,
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (hasTrack) ...[
-              const _DockCard(child: MiniPlayer()),
-              const SizedBox(height: 8),
-            ],
-            _DockCard(
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < _tabs.length; i++)
-                      _DockItem(
-                        icon: _tabs[i].icon,
-                        activeIcon: _tabs[i].active,
-                        label: _tabs[i].label,
-                        selected: navigationShell.currentIndex == i,
-                        onTap: () => navigationShell.goBranch(
-                          i,
-                          initialLocation: i == navigationShell.currentIndex,
+      body: Column(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              child: _DockCard(
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < _tabs.length; i++)
+                        _DockItem(
+                          icon: _tabs[i].icon,
+                          activeIcon: _tabs[i].active,
+                          label: _tabs[i].label,
+                          selected: navigationShell.currentIndex == i,
+                          onTap: () => navigationShell.goBranch(
+                            i,
+                            initialLocation: i == navigationShell.currentIndex,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: navigationShell,
+            ),
+          ),
+        ],
       ),
+      bottomNavigationBar: hasTrack
+          ? const SafeArea(
+              minimum: EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: _DockCard(child: MiniPlayer()),
+            )
+          : null,
     );
+  }
+}
+
+/// Hosts the tab navigators in a swipeable [PageView] kept in sync with the shell.
+///
+/// Every tab stays alive offscreen so scroll positions and nested routes
+/// survive switching.
+class TabPager extends StatefulWidget {
+  const TabPager({
+    super.key,
+    required this.currentIndex,
+    required this.onPageChanged,
+    required this.children,
+  });
+
+  final int currentIndex;
+  final ValueChanged<int> onPageChanged;
+  final List<Widget> children;
+
+  @override
+  State<TabPager> createState() => _TabPagerState();
+}
+
+class _TabPagerState extends State<TabPager> {
+  late final PageController _controller = PageController(
+    initialPage: widget.currentIndex,
+  );
+  bool _animating = false;
+
+  @override
+  void didUpdateWidget(TabPager oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final page = _controller.hasClients ? _controller.page?.round() : null;
+    if (page != null && page != widget.currentIndex && !_animating) {
+      _animating = true;
+      _controller
+          .animateToPage(
+            widget.currentIndex,
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+          )
+          .whenComplete(() => _animating = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PageView(
+      controller: _controller,
+      onPageChanged: (i) {
+        if (!_animating && i != widget.currentIndex) widget.onPageChanged(i);
+      },
+      children: [for (final child in widget.children) _KeepAlive(child: child)],
+    );
+  }
+}
+
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 

@@ -6,10 +6,12 @@ import 'package:just_audio/just_audio.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/cover_image.dart';
 import '../player_providers.dart';
 
-/// Compact player bar shown in the dock while a track is loaded.
+/// Compact now-playing bar shown at the top of the tabs while a track is loaded.
 class MiniPlayer extends ConsumerWidget {
   const MiniPlayer({super.key});
 
@@ -58,6 +60,8 @@ class MiniPlayer extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  const _MiniTime(),
                   const _PlayPauseButton(),
                   IconButton(
                     tooltip: 'بعدی',
@@ -89,6 +93,27 @@ class _MiniProgress extends ConsumerWidget {
         minHeight: 2,
         backgroundColor: AppColors.border,
         color: AppColors.primary,
+      ),
+    );
+  }
+}
+
+class _MiniTime extends ConsumerWidget {
+  const _MiniTime();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(positionDataProvider).value;
+    if (data == null || data.duration == Duration.zero) {
+      return const SizedBox.shrink();
+    }
+    return Text(
+      '${formatDuration(data.position)} / ${formatDuration(data.duration)}',
+      textDirection: TextDirection.ltr,
+      style: const TextStyle(
+        fontFamily: AppTheme.monoFontFamily,
+        fontSize: 11,
+        color: AppColors.mutedForeground,
       ),
     );
   }
