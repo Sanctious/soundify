@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,10 +7,12 @@ import '../../../core/security/biometric_service.dart';
 import '../../../core/security/device_security_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/app_switch.dart';
 import '../../../shared/models/user.dart';
 import '../../auth/presentation/session_controller.dart';
+import 'widgets/profile_form_sheet.dart';
 
 /// User profile with biometric and device security settings.
 class ProfileScreen extends ConsumerWidget {
@@ -99,19 +102,22 @@ class _UserCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
-        CircleAvatar(
-          radius: 44,
-          backgroundColor: AppColors.muted,
-          backgroundImage: user.avatarUrl != null
-              ? NetworkImage(user.avatarUrl!)
-              : null,
-          child: user.avatarUrl == null
-              ? const Icon(
-                  AppIcons.userFill,
-                  size: 44,
-                  color: AppColors.primary,
+        Container(
+          width: 88,
+          height: 88,
+          decoration: BoxDecoration(
+            color: AppColors.muted,
+            borderRadius: AppTheme.borderRadius,
+            border: Border.all(color: AppColors.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: (user.avatarUrl?.isNotEmpty ?? false)
+              ? CachedNetworkImage(
+                  imageUrl: user.avatarUrl!,
+                  fit: BoxFit.cover,
+                  errorWidget: (_, _, _) => const _AvatarPlaceholder(),
                 )
-              : null,
+              : const _AvatarPlaceholder(),
         ),
         const SizedBox(height: 12),
         Text(user.name, style: theme.textTheme.titleLarge),
@@ -130,9 +136,25 @@ class _UserCard extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(160, 40)),
+          onPressed: () => showProfileForm(context, user),
+          icon: const Icon(AppIcons.pencilSimple, size: 18),
+          label: const Text('ویرایش پروفایل'),
+        ),
       ],
     );
   }
+}
+
+class _AvatarPlaceholder extends StatelessWidget {
+  const _AvatarPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => const Center(
+    child: Icon(AppIcons.userFill, size: 44, color: AppColors.primary),
+  );
 }
 
 class _SectionTitle extends StatelessWidget {
