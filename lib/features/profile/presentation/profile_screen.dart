@@ -276,56 +276,70 @@ class _DeviceSecurityDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        ListTile(
-          leading: Icon(
-            report.isCompromised
-                ? AppIcons.shieldWarningFill
-                : AppIcons.shieldCheckFill,
-            color: report.isCompromised ? AppColors.danger : AppColors.primary,
-          ),
-          title: const Text('وضعیت امنیتی دستگاه'),
-          subtitle: Text(report.isCompromised ? 'ناامن' : 'امن'),
+        _StatusRow(
+          icon: AppIcons.shieldCheck,
+          label: 'وضعیت امنیتی دستگاه',
+          status: report.isCompromised ? 'ناامن' : 'امن',
+          statusColor: report.isCompromised
+              ? AppColors.danger
+              : AppColors.primary,
+          bold: true,
         ),
-        _CheckRow(label: 'روت (Root)', detected: report.isRooted),
-        _CheckRow(label: 'شبیه‌ساز (Emulator)', detected: report.isEmulator),
-        _CheckRow(
-          label: 'حالت توسعه‌دهنده',
-          detected: report.isDeveloperMode,
-          warning: false,
+        const Divider(),
+        _StatusRow(
+          icon: AppIcons.key,
+          label: 'روت (Root)',
+          status: report.isRooted ? 'شناسایی شد' : 'شناسایی نشد',
+          statusColor: report.isRooted
+              ? AppColors.danger
+              : AppColors.mutedForeground,
         ),
-        const SizedBox(height: 8),
+        _StatusRow(
+          icon: AppIcons.deviceMobile,
+          label: 'شبیه‌ساز (Emulator)',
+          status: report.isEmulator ? 'شناسایی شد' : 'شناسایی نشد',
+          statusColor: report.isEmulator
+              ? AppColors.danger
+              : AppColors.mutedForeground,
+        ),
       ],
     );
   }
 }
 
-class _CheckRow extends StatelessWidget {
-  const _CheckRow({
+/// Read-only row with an icon, a label and a colored status word.
+class _StatusRow extends StatelessWidget {
+  const _StatusRow({
+    required this.icon,
     required this.label,
-    required this.detected,
-    this.warning = true,
+    required this.status,
+    required this.statusColor,
+    this.bold = false,
   });
 
+  final IconData icon;
   final String label;
-  final bool detected;
-  final bool warning;
+  final String status;
+  final Color statusColor;
+  final bool bold;
 
   @override
   Widget build(BuildContext context) {
-    final color = !detected
-        ? AppColors.primary
-        : (warning ? AppColors.danger : AppColors.mutedForeground);
-    return ListTile(
-      dense: true,
-      leading: Icon(
-        detected ? AppIcons.warningCircle : AppIcons.checkFill,
-        color: color,
-        size: 20,
-      ),
-      title: Text(label),
-      trailing: Text(
-        detected ? 'شناسایی شد' : 'شناسایی نشد',
-        style: TextStyle(color: color),
+    final weight = bold ? FontWeight.w700 : FontWeight.w500;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: AppColors.mutedForeground),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(label, style: TextStyle(fontWeight: weight)),
+          ),
+          Text(
+            status,
+            style: TextStyle(color: statusColor, fontWeight: weight),
+          ),
+        ],
       ),
     );
   }
