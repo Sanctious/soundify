@@ -11,7 +11,7 @@ import '../../../auth/data/auth_providers.dart';
 import '../../../auth/presentation/session_controller.dart';
 import '../../../auth/presentation/widgets/loading_button.dart';
 
-/// Opens the profile editor for [user]'s display name and avatar URL.
+/// Opens the profile editor for [user]'s display name.
 Future<void> showProfileForm(BuildContext context, User user) =>
     showModalBottomSheet<void>(
       context: context,
@@ -32,25 +32,12 @@ class _ProfileForm extends ConsumerStatefulWidget {
 class _ProfileFormState extends ConsumerState<_ProfileForm> {
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.user.displayName);
-  late final _avatar = TextEditingController(text: widget.user.avatarUrl);
   bool _saving = false;
 
   @override
   void dispose() {
     _name.dispose();
-    _avatar.dispose();
     super.dispose();
-  }
-
-  static String? _validateUrl(String? value) {
-    final v = value?.trim() ?? '';
-    if (v.isEmpty) return null;
-    final uri = Uri.tryParse(v);
-    final ok =
-        uri != null &&
-        (uri.scheme == 'http' || uri.scheme == 'https') &&
-        uri.host.isNotEmpty;
-    return ok ? null : 'آدرس تصویر باید با http یا https شروع شود.';
   }
 
   Future<void> _save() async {
@@ -59,13 +46,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     try {
       await ref
           .read(authRepositoryProvider)
-          .updateProfile(
-            displayName: _name.text,
-            avatarUrl:
-                _avatar.text.trim().isEmpty && widget.user.avatarUrl == null
-                ? null
-                : _avatar.text,
-          );
+          .updateProfile(displayName: _name.text);
       ref.invalidate(currentUserProvider);
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
@@ -106,19 +87,12 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                   label: 'نام نمایشی',
                   icon: AppIcons.user,
                   ltr: false,
+                  textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.name],
+                  onSubmitted: (_) => _save(),
                   validator: (v) => (v ?? '').trim().isEmpty
                       ? 'نام نمایشی را وارد کنید.'
                       : null,
-                ),
-                AppTextField(
-                  controller: _avatar,
-                  label: 'آدرس تصویر پروفایل (اختیاری)',
-                  icon: AppIcons.userCircle,
-                  keyboardType: TextInputType.url,
-                  textInputAction: TextInputAction.done,
-                  validator: _validateUrl,
-                  onSubmitted: (_) => _save(),
                 ),
               ],
             ),

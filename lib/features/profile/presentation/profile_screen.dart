@@ -115,9 +115,9 @@ class _UserCard extends StatelessWidget {
               ? CachedNetworkImage(
                   imageUrl: user.avatarUrl!,
                   fit: BoxFit.cover,
-                  errorWidget: (_, _, _) => const _AvatarPlaceholder(),
+                  errorWidget: (_, _, _) => _AvatarPlaceholder(name: user.name),
                 )
-              : const _AvatarPlaceholder(),
+              : _AvatarPlaceholder(name: user.name),
         ),
         const SizedBox(height: 12),
         Text(user.name, style: theme.textTheme.titleLarge),
@@ -148,13 +148,30 @@ class _UserCard extends StatelessWidget {
   }
 }
 
+/// First letter of the user's name, shown when no avatar image is set.
 class _AvatarPlaceholder extends StatelessWidget {
-  const _AvatarPlaceholder();
+  const _AvatarPlaceholder({required this.name});
+
+  final String name;
 
   @override
-  Widget build(BuildContext context) => const Center(
-    child: Icon(AppIcons.userFill, size: 44, color: AppColors.primary),
-  );
+  Widget build(BuildContext context) {
+    final initial = name.trim().isEmpty
+        ? null
+        : String.fromCharCode(name.trim().runes.first).toUpperCase();
+    return Center(
+      child: initial == null
+          ? const Icon(AppIcons.userFill, size: 44, color: AppColors.primary)
+          : Text(
+              initial,
+              style: const TextStyle(
+                fontSize: 40,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+    );
+  }
 }
 
 class _SectionTitle extends StatelessWidget {
