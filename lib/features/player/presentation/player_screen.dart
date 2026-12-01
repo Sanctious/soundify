@@ -123,16 +123,27 @@ class _SeekBar extends ConsumerStatefulWidget {
 }
 
 class _SeekBarState extends ConsumerState<_SeekBar> {
-  double? _dragMs;
+  double? _dragFraction;
+
+  double _fractionAt(double dx, double width) => (dx / width).clamp(0.0, 1.0);
+
+  void _seekTo(double fraction, Duration duration) {
+    ref.read(playbackControllerProvider).seek(duration * fraction);
+  }
 
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(positionDataProvider).value;
     final duration = data?.duration ?? Duration.zero;
-    final maxMs = duration.inMilliseconds.toDouble();
-    final positionMs = (data?.position.inMilliseconds ?? 0).toDouble();
-    final bufferedMs = (data?.buffered.inMilliseconds ?? 0).toDouble();
-    final value = (_dragMs ?? positionMs).clamp(0.0, maxMs <= 0 ? 0.0 : maxMs);
+    final totalMs = duration.inMilliseconds;
+    final enabled = totalMs > 0;
+    final played = enabled
+        ? (data!.position.inMilliseconds / totalMs).clamp(0.0, 1.0)
+        : 0.0;
+    final buffered = enabled
+        ? (data!.buffered.inMilliseconds / totalMs).clamp(0.0, 1.0)
+        : 0.0;
+    final fraction = _dragFraction ?? played;
     const timeStyle = TextStyle(
       fontFamily: AppTheme.monoFontFamily,
       fontSize: 12,
@@ -143,41 +154,64 @@ class _SeekBarState extends ConsumerState<_SeekBar> {
       textDirection: TextDirection.ltr,
       child: Column(
         children: [
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 3,
-              activeTrackColor: AppColors.primary,
-              inactiveTrackColor: AppColors.border,
-              secondaryActiveTrackColor: AppColors.borderStrong,
-              thumbColor: AppColors.primary,
-              overlayColor: AppColors.primary.withValues(alpha: 0.12),
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-              trackShape: const RectangularSliderTrackShape(),
-            ),
-            child: Slider(
-              max: maxMs <= 0 ? 1 : maxMs,
-              value: maxMs <= 0 ? 0 : value,
-              secondaryTrackValue: maxMs <= 0
-                  ? 0
-                  : bufferedMs.clamp(0.0, maxMs),
-              onChanged: maxMs <= 0 ? null : (v) => setState(() => _dragMs = v),
-              onChangeEnd: (v) {
-                ref
-                    .read(playbackControllerProvider)
-                    .seek(Duration(milliseconds: v.round()));
-                setState(() => _dragMs = null);
-              },
-            ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapUp: enabled
+                    ? (d) => _seekTo(
+                        _fractionAt(d.localPosition.dx, width),
+                        duration,
+                      )
+                    : null,
+                onHorizontalDragStart: enabled
+                    ? (d) => setState(
+                        () => _dragFraction = _fractionAt(
+                          d.localPosition.dx,
+                          width,
+                        ),
+                      )
+                    : null,
+                onHorizontalDragUpdate: enabled
+                    ? (d) => setState(
+                        () => _dragFraction = _fractionAt(
+                          d.localPosition.dx,
+                          width,
+                        ),
+                      )
+                    : null,
+                onHorizontalDragEnd: enabled
+                    ? (_) {
+                        _seekTo(_dragFraction ?? played, duration);
+                        setState(() => _dragFraction = null);
+                      }
+                    : null,
+                child: SizedBox(
+                  height: 32,
+                  width: width,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: _dragFraction == null ? 0 : 1),
+                    duration: const Duration(milliseconds: 120),
+                    builder: (context, active, _) => CustomPaint(
+                      painter: _SeekBarPainter(
+                        played: fraction,
+                        buffered: buffered,
+                        active: active,
+                        enabled: enabled,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  formatDuration(Duration(milliseconds: value.round())),
-                  style: timeStyle,
-                ),
+                Text(formatDuration(duration * fraction), style: timeStyle),
                 Text(formatDuration(duration), style: timeStyle),
               ],
             ),
@@ -186,6 +220,66 @@ class _SeekBarState extends ConsumerState<_SeekBar> {
       ),
     );
   }
+}
+
+/// Paints the seek track with buffered and played segments and a square thumb.
+///
+/// [active] (0..1) grows the track and thumb while the user drags.
+class _SeekBarPainter extends CustomPainter {
+  const _SeekBarPainter({
+    required this.played,
+    required this.buffered,
+    required this.active,
+    required this.enabled,
+  });
+
+  final double played;
+  final double buffered;
+  final double active;
+  final bool enabled;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final trackHeight = 6 + 2 * active;
+    final thumbSize = 14 + 4 * active;
+    final inset = thumbSize / 2;
+    final width = size.width - inset * 2;
+    final top = (size.height - trackHeight) / 2;
+    const radius = Radius.circular(3);
+
+    RRect segment(double from, double to) => RRect.fromLTRBR(
+      inset + width * from,
+      top,
+      inset + width * to,
+      top + trackHeight,
+      radius,
+    );
+
+    canvas
+      ..drawRRect(segment(0, 1), Paint()..color = AppColors.muted)
+      ..drawRRect(segment(0, buffered), Paint()..color = AppColors.border)
+      ..drawRRect(
+        segment(0, played),
+        Paint()..color = enabled ? AppColors.primary : AppColors.borderStrong,
+      );
+
+    if (!enabled) return;
+    final center = Offset(inset + width * played, size.height / 2);
+    final thumb = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: center, width: thumbSize, height: thumbSize),
+      const Radius.circular(AppTheme.radius - 2),
+    );
+    canvas
+      ..drawRRect(thumb.inflate(2), Paint()..color = AppColors.background)
+      ..drawRRect(thumb, Paint()..color = AppColors.primary);
+  }
+
+  @override
+  bool shouldRepaint(_SeekBarPainter old) =>
+      old.played != played ||
+      old.buffered != buffered ||
+      old.active != active ||
+      old.enabled != enabled;
 }
 
 class _Controls extends ConsumerWidget {
