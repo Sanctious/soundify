@@ -13,15 +13,15 @@ import '../library_providers.dart';
 /// Opens the create form, or the edit form when [existing] is given.
 ///
 /// Resolves to the created playlist, or null when editing or cancelled.
-Future<Playlist?> showPlaylistForm(
-  BuildContext context, {
-  Playlist? existing,
-}) => showModalBottomSheet<Playlist>(
-  context: context,
-  isScrollControlled: true,
-  useRootNavigator: true,
-  builder: (_) => _PlaylistForm(existing: existing),
-);
+Future<Playlist?> showPlaylistForm(BuildContext context, {Playlist? existing}) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showModalBottomSheet<Playlist>(
+    context: context,
+    isScrollControlled: true,
+    useRootNavigator: true,
+    builder: (_) => _PlaylistForm(existing: existing),
+  );
+}
 
 class _PlaylistForm extends ConsumerStatefulWidget {
   const _PlaylistForm({this.existing});

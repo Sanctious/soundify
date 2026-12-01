@@ -12,13 +12,15 @@ import '../../../auth/presentation/session_controller.dart';
 import '../../../auth/presentation/widgets/loading_button.dart';
 
 /// Opens the profile editor for [user]'s display name.
-Future<void> showProfileForm(BuildContext context, User user) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      builder: (_) => _ProfileForm(user: user),
-    );
+Future<void> showProfileForm(BuildContext context, User user) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useRootNavigator: true,
+    builder: (_) => _ProfileForm(user: user),
+  );
+}
 
 class _ProfileForm extends ConsumerStatefulWidget {
   const _ProfileForm({required this.user});

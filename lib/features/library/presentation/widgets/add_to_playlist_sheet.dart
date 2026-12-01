@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/utils/digits.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../shared/models/playlist.dart';
@@ -11,12 +12,14 @@ import '../library_providers.dart';
 import 'playlist_form_sheet.dart';
 
 /// Lets the user pick a playlist (or create one) to add [track] to.
-Future<void> showAddToPlaylistSheet(BuildContext context, Track track) =>
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      builder: (_) => _AddToPlaylistSheet(host: context, track: track),
-    );
+Future<void> showAddToPlaylistSheet(BuildContext context, Track track) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    builder: (_) => _AddToPlaylistSheet(host: context, track: track),
+  );
+}
 
 class _AddToPlaylistSheet extends ConsumerWidget {
   const _AddToPlaylistSheet({required this.host, required this.track});
@@ -96,7 +99,9 @@ class _AddToPlaylistSheet extends ConsumerWidget {
                             ListTile(
                               leading: const Icon(AppIcons.playlist),
                               title: Text(p.name),
-                              subtitle: Text('${p.trackCount} آهنگ'),
+                              subtitle: Text(
+                                toPersianDigits('${p.trackCount} آهنگ'),
+                              ),
                               onTap: () => _add(context, ref, p),
                             ),
                         ],

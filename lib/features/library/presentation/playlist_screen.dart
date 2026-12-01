@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/digits.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../shared/models/playlist.dart';
 import '../../../shared/models/track.dart';
+import '../../../shared/widgets/cover_image.dart';
 import '../../../shared/widgets/track_tile.dart';
 import '../../player/presentation/player_providers.dart';
 import 'library_providers.dart';
@@ -60,20 +63,25 @@ class PlaylistScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(playlist?.name ?? 'پلی‌لیست'),
         actions: [
-          if (playlist != null) ...[
-            IconButton(
-              tooltip: 'ویرایش',
-              icon: const Icon(AppIcons.pencilSimple),
-              onPressed: () => showPlaylistForm(context, existing: playlist),
+          if (playlist != null)
+            PopupMenuButton<String>(
+              tooltip: 'گزینه‌ها',
+              icon: const Icon(AppIcons.dotsThreeVertical),
+              onSelected: (action) => action == 'edit'
+                  ? showPlaylistForm(context, existing: playlist)
+                  : _delete(context, ref, playlist),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Text(
+                    'حذف پلی‌لیست',
+                    style: TextStyle(color: AppColors.danger),
+                  ),
+                ),
+              ],
             ),
-            IconButton(
-              tooltip: 'حذف',
-              icon: const Icon(AppIcons.trash, color: AppColors.danger),
-              onPressed: () => _delete(context, ref, playlist),
-            ),
-          ],
         ],
       ),
       body: detail.when(
@@ -95,12 +103,21 @@ class PlaylistScreen extends ConsumerWidget {
                 detail: d,
                 onPlay: () =>
                     ref.read(playbackControllerProvider).playQueue(d.tracks, 0),
+                onAddSongs: () => context.go(AppRoutes.search),
               ),
               if (d.tracks.isEmpty)
-                const EmptyView(
+                EmptyView(
                   icon: AppIcons.musicNotesPlus,
                   title: 'این پلی‌لیست خالی است',
-                  message: 'از منوی ⋮ کنار هر آهنگ، آن را به اینجا اضافه کنید.',
+                  message: 'در جست‌وجو، از منوی ⋮ کنار هر آهنگ آن را به اینجا اضافه کنید.',
+                  action: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(160, 44),
+                    ),
+                    onPressed: () => context.go(AppRoutes.search),
+                    icon: const Icon(AppIcons.magnifyingGlass, size: 18),
+                    label: const Text('یافتن آهنگ'),
+                  ),
                 ),
               for (var i = 0; i < d.tracks.length; i++)
                 TrackTile(
@@ -120,76 +137,150 @@ class PlaylistScreen extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.detail, required this.onPlay});
+  const _Header({
+    required this.detail,
+    required this.onPlay,
+    required this.onAddSongs,
+  });
 
   final PlaylistDetail detail;
   final VoidCallback onPlay;
+  final VoidCallback onAddSongs;
+
+  String get _meta {
+    final count = detail.tracks.length;
+    final minutes = detail.tracks
+        .fold(Duration.zero, (sum, t) => sum + t.duration)
+        .inMinutes;
+    return toPersianDigits(
+      count == 0 ? 'بدون آهنگ' : '$count آهنگ · $minutes دقیقه',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = detail.playlist;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+      child: Column(
         children: [
-          Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              color: AppColors.muted,
-              borderRadius: AppTheme.borderRadius,
-              border: Border.all(color: AppColors.border),
-            ),
-            child: const Icon(
-              AppIcons.playlistFill,
-              size: 44,
-              color: AppColors.primary,
+          _CoverMosaic(
+            covers: detail.tracks
+                .map((t) => t.coverUrl)
+                .where((u) => u.isNotEmpty)
+                .take(4)
+                .toList(),
+            size: 168,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            p.name,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  p.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (p.description.isNotEmpty)
-                  Text(
-                    p.description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.mutedForeground,
-                    ),
-                  ),
-                const SizedBox(height: 4),
-                Text(
-                  '${detail.tracks.length} آهنگ',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.mutedForeground,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(120, 40),
-                  ),
+          if (p.description.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              p.description,
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.mutedForeground,
+              ),
+            ),
+          ],
+          const SizedBox(height: 6),
+          Text(
+            _meta,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.mutedForeground,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
                   onPressed: detail.tracks.isEmpty ? null : onPlay,
                   icon: const Icon(AppIcons.playFill, size: 18),
                   label: const Text('پخش'),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onAddSongs,
+                  icon: const Icon(AppIcons.plus, size: 18),
+                  label: const Text('افزودن آهنگ'),
+                ),
+              ),
+            ],
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Square artwork built from up to four track covers, or the playlist icon.
+class _CoverMosaic extends StatelessWidget {
+  const _CoverMosaic({required this.covers, required this.size});
+
+  final List<String> covers;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget body;
+    if (covers.isEmpty) {
+      body = const Center(
+        child: Icon(AppIcons.playlistFill, size: 64, color: AppColors.primary),
+      );
+    } else if (covers.length < 4) {
+      body = LayoutBuilder(
+        builder: (context, constraints) => CoverImage(
+          url: covers.first,
+          size: constraints.maxWidth,
+          radius: 0,
+        ),
+      );
+    } else {
+      body = LayoutBuilder(
+        builder: (context, constraints) {
+          final half = constraints.maxWidth / 2;
+          return Wrap(
+            children: [
+              for (final url in covers)
+                CoverImage(url: url, size: half, radius: 0),
+            ],
+          );
+        },
+      );
+    }
+    return Container(
+      width: size,
+      height: size,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.muted,
+        borderRadius: AppTheme.borderRadius,
+        border: Border.all(color: AppColors.border),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x66000000),
+            blurRadius: 24,
+            spreadRadius: -6,
+            offset: Offset(0, 10),
+          ),
+        ],
+      ),
+      child: body,
     );
   }
 }

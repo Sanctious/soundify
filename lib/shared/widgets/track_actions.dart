@@ -15,12 +15,15 @@ Future<void> showTrackActions(
   BuildContext context,
   Track track, {
   VoidCallback? onRemove,
-}) => showModalBottomSheet<void>(
-  context: context,
-  useRootNavigator: true,
-  builder: (_) =>
-      _TrackActionsSheet(host: context, track: track, onRemove: onRemove),
-);
+}) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    builder: (_) =>
+        _TrackActionsSheet(host: context, track: track, onRemove: onRemove),
+  );
+}
 
 class _TrackActionsSheet extends ConsumerWidget {
   const _TrackActionsSheet({

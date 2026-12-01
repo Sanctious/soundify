@@ -6,6 +6,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/digits.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/state_views.dart';
@@ -194,7 +195,7 @@ class _PlaylistTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final subtitle = [
-      '${playlist.trackCount} آهنگ',
+      toPersianDigits('${playlist.trackCount} آهنگ'),
       if (playlist.description.isNotEmpty) playlist.description,
     ].join(' · ');
     return ListTile(
