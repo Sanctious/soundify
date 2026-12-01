@@ -2,25 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../features/player/presentation/player_providers.dart';
 import '../models/track.dart';
 import 'cover_image.dart';
+import 'like_button.dart';
 import 'now_playing_bars.dart';
+import 'track_actions.dart';
 
-/// List row for a track; highlights itself while it is the current track.
+/// List row for a track with like and action buttons; highlights itself while
+/// it is the current track.
 class TrackTile extends ConsumerWidget {
   const TrackTile({
     super.key,
     required this.track,
     required this.onTap,
-    this.trailing,
+    this.onRemoveFromPlaylist,
   });
 
   final Track track;
   final VoidCallback onTap;
-  final Widget? trailing;
+  final VoidCallback? onRemoveFromPlaylist;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,7 +43,7 @@ class TrackTile extends ConsumerWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 4, 8),
         child: Row(
           children: [
             Stack(
@@ -95,7 +99,21 @@ class TrackTile extends ConsumerWidget {
                 color: AppColors.mutedForeground,
               ),
             ),
-            ?trailing,
+            LikeButton(track: track, size: 20),
+            IconButton(
+              tooltip: 'گزینه‌ها',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => showTrackActions(
+                context,
+                track,
+                onRemove: onRemoveFromPlaylist,
+              ),
+              icon: const Icon(
+                AppIcons.dotsThreeVertical,
+                size: 20,
+                color: AppColors.mutedForeground,
+              ),
+            ),
           ],
         ),
       ),

@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 
 /// Animated equalizer bars indicating active playback.
+///
+/// Each bar mixes waves with whole cycles per loop, so the animation repeats
+/// without a visible jump.
 class NowPlayingBars extends StatefulWidget {
   const NowPlayingBars({
     super.key,
@@ -27,8 +30,10 @@ class _NowPlayingBarsState extends State<NowPlayingBars>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1200),
+    duration: const Duration(milliseconds: 2400),
   );
+
+  static const List<int> _cycles = [2, 3, 1, 4, 2];
 
   @override
   void initState() {
@@ -64,10 +69,11 @@ class _NowPlayingBarsState extends State<NowPlayingBars>
           crossAxisAlignment: CrossAxisAlignment.end,
           textDirection: TextDirection.ltr,
           children: List.generate(widget.bars, (i) {
-            final phase = _controller.value * 2 * math.pi + i * 1.7;
-            final level = widget.playing
-                ? 0.3 + 0.7 * (0.5 + 0.5 * math.sin(phase * (1 + i * 0.35)))
-                : 0.3;
+            final t = _controller.value * 2 * math.pi;
+            final wave =
+                0.6 * math.sin(t * _cycles[i % _cycles.length] + i * 1.3) +
+                0.4 * math.sin(t * _cycles[(i + 2) % _cycles.length] + i * 0.7);
+            final level = widget.playing ? 0.3 + 0.35 * (1 + wave) : 0.3;
             return Container(
               width: barWidth,
               height: widget.size * level,

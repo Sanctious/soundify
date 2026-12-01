@@ -141,6 +141,16 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         shape: borderedShape,
       ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: AppColors.borderStrong,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+          side: BorderSide(color: AppColors.border),
+        ),
+      ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: AppColors.surface,
         behavior: SnackBarBehavior.floating,

@@ -8,11 +8,11 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/form_feedback.dart';
+import '../../../shared/widgets/form/app_text_field.dart';
+import '../../../shared/widgets/form/field_group.dart';
 import '../data/auth_providers.dart';
 import 'otp_screen.dart';
 import 'widgets/auth_scaffold.dart';
-import 'widgets/auth_text_field.dart';
-import 'widgets/field_group.dart';
 import 'widgets/loading_button.dart';
 
 /// New account form; continues to email verification on success.
@@ -80,21 +80,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             children: [
               FieldGroup(
                 children: [
-                  AuthTextField(
+                  AppTextField(
                     controller: _name,
                     label: 'نام نمایشی (اختیاری)',
                     icon: AppIcons.user,
                     ltr: false,
                     autofillHints: const [AutofillHints.name],
                   ),
-                  AuthTextField(
+                  AppTextField(
                     controller: _username,
                     label: 'نام کاربری',
                     icon: AppIcons.userCircle,
                     autofillHints: const [AutofillHints.newUsername],
                     validator: Validators.username,
                   ),
-                  AuthTextField(
+                  AppTextField(
                     controller: _email,
                     label: 'ایمیل',
                     icon: AppIcons.envelopeSimple,
@@ -106,7 +106,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               ),
               FieldGroup(
                 children: [
-                  AuthTextField(
+                  AppTextField(
                     controller: _password,
                     label: 'رمز عبور',
                     icon: AppIcons.lockSimple,
@@ -114,7 +114,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     autofillHints: const [AutofillHints.newPassword],
                     validator: Validators.newPassword,
                   ),
-                  AuthTextField(
+                  AppTextField(
                     controller: _confirm,
                     label: 'تکرار رمز عبور',
                     icon: AppIcons.lockKey,

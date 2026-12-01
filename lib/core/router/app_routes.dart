@@ -13,5 +13,8 @@ abstract final class AppRoutes {
   static const String profile = '/profile';
   static const String player = '/player';
 
+  /// Path of the playlist page for [id].
+  static String playlist(int id) => '$library/playlist/$id';
+
   static const Set<String> guestOnly = {login, register, otp, forgotPassword};
 }

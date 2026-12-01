@@ -7,6 +7,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/cover_image.dart';
+import '../../../shared/widgets/like_button.dart';
 import '../../../shared/widgets/now_playing_bars.dart';
 import 'player_providers.dart';
 
@@ -42,10 +43,28 @@ class PlayerScreen extends ConsumerWidget {
                     child: Column(
                       children: [
                         const SizedBox(height: 16),
-                        CoverImage(
-                          url: track.coverUrl,
-                          size: cover,
-                          radius: AppTheme.radius,
+                        Stack(
+                          children: [
+                            CoverImage(
+                              url: track.coverUrl,
+                              size: cover,
+                              radius: AppTheme.radius,
+                            ),
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: AppColors.background.withValues(
+                                    alpha: 0.7,
+                                  ),
+                                  borderRadius: AppTheme.borderRadius,
+                                  border: Border.all(color: AppColors.border),
+                                ),
+                                child: LikeButton(track: track, size: 24),
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 28),
                         Row(

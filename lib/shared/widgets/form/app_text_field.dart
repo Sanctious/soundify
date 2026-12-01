@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import 'field_group.dart';
 
-/// Text form field for auth forms; Latin inputs are laid out left-to-right.
+/// Text form field used across app forms; Latin inputs are laid out left-to-right.
 ///
 /// Errors never render inline: the placeholder and icon turn red and the
 /// enclosing [FieldGroup] is notified. For [obscure] fields the visibility
 /// toggle appears once text is entered.
-class AuthTextField extends StatefulWidget {
-  const AuthTextField({
+class AppTextField extends StatefulWidget {
+  const AppTextField({
     super.key,
     required this.controller,
     required this.label,
@@ -38,10 +38,10 @@ class AuthTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
 
   @override
-  State<AuthTextField> createState() => _AuthTextFieldState();
+  State<AppTextField> createState() => _AppTextFieldState();
 }
 
-class _AuthTextFieldState extends State<AuthTextField> {
+class _AppTextFieldState extends State<AppTextField> {
   final _fieldKey = GlobalKey<FormFieldState<String>>();
   late bool _hidden = widget.obscure;
   FieldGroupScope? _group;

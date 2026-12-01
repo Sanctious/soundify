@@ -29,16 +29,21 @@ abstract final class AppSnackbar {
   ) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(icon, color: color, size: 20),
-              const SizedBox(width: 10),
-              Expanded(child: Text(message)),
-            ],
-          ),
-        ),
-      );
+      ..showSnackBar(build(message, icon: icon, color: color));
   }
+
+  /// Builds a styled snackbar for callers that hold a [ScaffoldMessengerState].
+  static SnackBar build(
+    String message, {
+    IconData icon = AppIcons.checkFill,
+    Color color = AppColors.primary,
+  }) => SnackBar(
+    content: Row(
+      children: [
+        Icon(icon, color: color, size: 20),
+        const SizedBox(width: 10),
+        Expanded(child: Text(message)),
+      ],
+    ),
+  );
 }

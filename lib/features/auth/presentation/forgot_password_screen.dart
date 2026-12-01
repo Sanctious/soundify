@@ -8,10 +8,10 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/form_feedback.dart';
+import '../../../shared/widgets/form/app_text_field.dart';
+import '../../../shared/widgets/form/field_group.dart';
 import '../data/auth_providers.dart';
 import 'widgets/auth_scaffold.dart';
-import 'widgets/auth_text_field.dart';
-import 'widgets/field_group.dart';
 import 'widgets/loading_button.dart';
 import 'widgets/otp_field.dart';
 import 'widgets/resend_countdown.dart';
@@ -121,7 +121,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         children: [
           FieldGroup(
             children: [
-              AuthTextField(
+              AppTextField(
                 controller: _email,
                 label: 'ایمیل',
                 icon: AppIcons.envelopeSimple,
@@ -152,7 +152,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           OtpField(controller: _code),
           FieldGroup(
             children: [
-              AuthTextField(
+              AppTextField(
                 controller: _password,
                 label: 'رمز عبور جدید',
                 icon: AppIcons.lockSimple,
@@ -160,7 +160,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 autofillHints: const [AutofillHints.newPassword],
                 validator: Validators.newPassword,
               ),
-              AuthTextField(
+              AppTextField(
                 controller: _confirm,
                 label: 'تکرار رمز عبور جدید',
                 icon: AppIcons.lockKey,

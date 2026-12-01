@@ -11,12 +11,12 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/form_feedback.dart';
+import '../../../shared/widgets/form/app_text_field.dart';
+import '../../../shared/widgets/form/field_group.dart';
 import '../data/auth_providers.dart';
 import 'otp_screen.dart';
 import 'session_controller.dart';
 import 'widgets/auth_scaffold.dart';
-import 'widgets/auth_text_field.dart';
-import 'widgets/field_group.dart';
 import 'widgets/loading_button.dart';
 
 /// Email and password sign-in screen.
@@ -112,7 +112,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               if (security?.isCompromised ?? false) const _SecurityWarning(),
               FieldGroup(
                 children: [
-                  AuthTextField(
+                  AppTextField(
                     controller: _email,
                     label: 'ایمیل',
                     icon: AppIcons.envelopeSimple,
@@ -120,7 +120,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     autofillHints: const [AutofillHints.email],
                     validator: Validators.email,
                   ),
-                  AuthTextField(
+                  AppTextField(
                     controller: _password,
                     label: 'رمز عبور',
                     icon: AppIcons.lockSimple,

@@ -10,6 +10,7 @@ import '../../features/auth/presentation/session_controller.dart';
 import '../../features/auth/presentation/unlock_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
+import '../../features/library/presentation/playlist_screen.dart';
 import '../../features/onboarding/presentation/onboarding_controller.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/player/presentation/player_screen.dart';
@@ -78,7 +79,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         branches: [
           _branch(AppRoutes.home, const HomeScreen()),
           _branch(AppRoutes.search, const SearchScreen()),
-          _branch(AppRoutes.library, const LibraryScreen()),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.library,
+                builder: (context, state) => const LibraryScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'playlist/:id',
+                    builder: (context, state) => PlaylistScreen(
+                      id: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
           _branch(AppRoutes.profile, const ProfileScreen()),
         ],
       ),
