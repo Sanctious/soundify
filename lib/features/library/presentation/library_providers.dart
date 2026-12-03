@@ -9,10 +9,14 @@ import '../data/library_providers.dart';
 
 /// IDs of the user's liked tracks; the single source of truth for hearts.
 ///
-/// Toggling updates the set immediately and rolls back if the server rejects
-/// the change.
+/// Toggling updates the set immediately; requests for the same track are sent
+/// in tap order so the server ends on the last toggle, and a failed request
+/// rolls back only when no newer toggle for that track is pending.
 class LikedTracksController extends AsyncNotifier<Set<String>> {
   static const int _maxPages = 10;
+
+  final _queues = <String, Future<void>>{};
+  final _latest = <String, int>{};
 
   @override
   Future<Set<String>> build() async {
@@ -29,26 +33,80 @@ class LikedTracksController extends AsyncNotifier<Set<String>> {
   }
 
   /// Likes or unlikes [track]; rethrows the server error after rolling back.
-  Future<void> toggle(Track track) async {
+  Future<void> toggle(Track track) {
     final current = state.value ?? {};
     final like = !current.contains(track.id);
     state = AsyncData(
       like ? {...current, track.id} : ({...current}..remove(track.id)),
     );
+    final ticket = (_latest[track.id] ?? 0) + 1;
+    _latest[track.id] = ticket;
+    final previous = _queues[track.id] ?? Future<void>.value();
+    final run = previous
+        .catchError((Object _) {})
+        .then((_) => _send(track, like, ticket));
+    _queues[track.id] = run;
+    ref.read(likePendingProvider.notifier).mark(track.id, pending: true);
+    run.whenComplete(() {
+      if (_latest[track.id] != ticket) return;
+      _queues.remove(track.id);
+      if (ref.mounted) {
+        ref.read(likePendingProvider.notifier).mark(track.id, pending: false);
+      }
+    }).ignore();
+    return run;
+  }
+
+  Future<void> _send(Track track, bool like, int ticket) async {
     try {
       final api = ref.read(favoritesApiProvider);
       like ? await api.add(track.id) : await api.remove(track.id);
-      ref.read(favoritesProvider.notifier).applyLocal(track, liked: like);
+      if (ref.mounted) {
+        ref.read(favoritesProvider.notifier).applyLocal(track, liked: like);
+      }
     } on Object {
-      if (ref.mounted) state = AsyncData(current);
+      if (ref.mounted && _latest[track.id] == ticket) {
+        final ids = {...?state.value};
+        like ? ids.remove(track.id) : ids.add(track.id);
+        state = AsyncData(ids);
+      }
       rethrow;
     }
   }
+
+  /// Marks [ids] as liked after the server listed them as favourites, unless a
+  /// toggle for that track is still in flight.
+  void markLiked(Iterable<String> ids) {
+    final current = state.value;
+    if (current == null) return;
+    final fresh = ids.where((id) => !current.contains(id) && !_isPending(id));
+    if (fresh.isEmpty) return;
+    state = AsyncData({...current, ...fresh});
+  }
+
+  bool _isPending(String id) => _queues.containsKey(id);
 }
 
 final likedTracksProvider =
     AsyncNotifierProvider<LikedTracksController, Set<String>>(
       LikedTracksController.new,
+    );
+
+/// IDs of tracks whose like or unlike request has not finished yet.
+class LikePendingController extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => {};
+
+  /// Adds or removes [id] from the pending set.
+  void mark(String id, {required bool pending}) {
+    if (state.contains(id) == pending) return;
+    state = pending ? {...state, id} : ({...state}..remove(id));
+  }
+}
+
+final likePendingProvider =
+    NotifierProvider<LikePendingController, Set<String>>(
+      LikePendingController.new,
     );
 
 /// Liked tracks for the Library tab, most recent first.
@@ -60,8 +118,13 @@ class FavoritesController extends PagedController<Track> {
   }
 
   @override
-  Future<Paginated<Track>> fetchPage(int page) =>
-      ref.read(favoritesApiProvider).list(page: page);
+  Future<Paginated<Track>> fetchPage(int page) async {
+    final result = await ref.read(favoritesApiProvider).list(page: page);
+    ref
+        .read(likedTracksProvider.notifier)
+        .markLiked(result.results.map((t) => t.id));
+    return result;
+  }
 
   /// Inserts or removes [track] without refetching.
   void applyLocal(Track track, {required bool liked}) {
