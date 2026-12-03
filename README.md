@@ -1,7 +1,6 @@
 # Soundify
 
-Online music streaming app for Android, built with Flutter (midterm project).
-
+Online music streaming app for Android, built with Flutter.
 **Download:** the APK and a demo video are on the [latest release](https://github.com/Sanctious/soundify/releases/latest).
 
 ## Features
