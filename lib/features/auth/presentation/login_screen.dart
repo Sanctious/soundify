@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/form_feedback.dart';
 import '../../../shared/widgets/form/app_text_field.dart';
@@ -99,7 +100,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final security = ref.watch(deviceSecurityProvider).value;
     return AuthScaffold(
-      icon: AppIcons.waveformFill,
+      logo: const AppLogo(size: 64),
       title: 'ورود به Soundify',
       subtitle: 'برای شنیدن موسیقی وارد حساب کاربری خود شوید',
       showBack: false,

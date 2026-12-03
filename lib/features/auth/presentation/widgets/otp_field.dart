@@ -6,11 +6,53 @@ import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/validators.dart';
 
 /// Six-digit code input that accepts Persian digits and reports completion.
-class OtpField extends StatelessWidget {
+///
+/// Focuses itself once the route transition ends, so a route being replaced
+/// underneath cannot dismiss the keyboard.
+class OtpField extends StatefulWidget {
   const OtpField({super.key, required this.controller, this.onCompleted});
 
   final TextEditingController controller;
   final ValueChanged<String>? onCompleted;
+
+  @override
+  State<OtpField> createState() => _OtpFieldState();
+}
+
+class _OtpFieldState extends State<OtpField> {
+  final _focus = FocusNode();
+  Animation<double>? _routeAnimation;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_routeAnimation != null) return;
+    final animation = ModalRoute.of(context)?.animation;
+    if (animation == null || animation.isCompleted) {
+      _focusAfterFrame();
+    } else {
+      _routeAnimation = animation..addStatusListener(_onRouteStatus);
+    }
+  }
+
+  void _onRouteStatus(AnimationStatus status) {
+    if (!status.isCompleted) return;
+    _routeAnimation?.removeStatusListener(_onRouteStatus);
+    _focusAfterFrame();
+  }
+
+  void _focusAfterFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _routeAnimation?.removeStatusListener(_onRouteStatus);
+    _focus.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,8 +60,8 @@ class OtpField extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-        controller: controller,
-        autofocus: true,
+        controller: widget.controller,
+        focusNode: _focus,
         keyboardType: TextInputType.number,
         textAlign: TextAlign.center,
         textDirection: TextDirection.ltr,
@@ -40,7 +82,7 @@ class OtpField extends StatelessWidget {
           errorStyle: TextStyle(fontSize: 0, height: 0),
         ),
         onChanged: (value) {
-          if (value.length == 6) onCompleted?.call(value);
+          if (value.length == 6) widget.onCompleted?.call(value);
         },
       ),
     );

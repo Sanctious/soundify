@@ -7,5 +7,19 @@
         android:strokeColor="#15291D"
         android:strokeWidth="6"
         android:strokeLineCap="round"
-        android:pathData="M32,50 L32,58 M43,42 L43,66 M54,35 L54,73 M65,42 L65,66 M76,50 L76,58" />
+        android:strokeLineJoin="round"
+        android:pathData="M48,70 V30 C56,30 58,40 64,40 C70,40 72,32 76,32" />
+    <group
+        android:pivotX="39"
+        android:pivotY="71"
+        android:rotation="-18">
+        <path
+            android:fillColor="#15291D"
+            android:pathData="M28,71 A11,9 0 1,0 50,71 A11,9 0 1,0 28,71 Z" />
+    </group>
+    <path
+        android:fillColor="#FFBAA1"
+        android:strokeColor="#15291D"
+        android:strokeWidth="3"
+        android:pathData="M71,32 A5,5 0 1,0 81,32 A5,5 0 1,0 71,32 Z" />
 </vector>

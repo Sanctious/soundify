@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/app_config.dart';
-import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/app_logo.dart';
 import '../../auth/presentation/session_controller.dart';
 
 /// Launch screen showing the logo while the stored session is restored.
@@ -33,11 +33,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              AppIcons.waveformFill,
-              size: 88,
-              color: theme.colorScheme.primary,
-            ),
+            const AppLogo(),
             const SizedBox(height: 16),
             Text(AppConfig.appName, style: theme.textTheme.headlineMedium),
           ],

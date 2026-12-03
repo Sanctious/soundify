@@ -4,14 +4,18 @@ import 'package:flutter/material.dart';
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
-    required this.icon,
+    this.icon,
+    this.logo,
     required this.title,
     required this.subtitle,
     required this.child,
     this.showBack = true,
   });
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// Replaces [icon] when given.
+  final Widget? logo;
   final String title;
   final String subtitle;
   final Widget child;
@@ -31,7 +35,8 @@ class AuthScaffold extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(icon, size: 56, color: theme.colorScheme.primary),
+                  logo ??
+                      Icon(icon, size: 56, color: theme.colorScheme.primary),
                   const SizedBox(height: 16),
                   Text(
                     title,
