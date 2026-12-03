@@ -35,10 +35,10 @@ flutter run
 ## Tests
 
 ```bash
-flutter test                                   # offline unit tests
-SOUNDIFY_LIVE=1 flutter test test/live         # catalog against the real server
+flutter test
+SOUNDIFY_LIVE=1 flutter test test/live
 SOUNDIFY_LIVE=1 SOUNDIFY_EMAIL=you@example.com SOUNDIFY_PASSWORD=... \
-  flutter test test/live                       # also favorites, playlists and profile
+  flutter test test/live
 ```
 
 The signed-in live tests clean up the data they create.
@@ -103,9 +103,3 @@ Features keep API calls and repositories in `data/`, and screens, widgets and Ri
 | smooth_page_indicator | Onboarding slider indicator |
 | intl, flutter_localizations | Persian locale and RTL |
 
-`just_audio_background` is vendored in `third_party/` with small notification patches (see its `PATCHES.md`).
-
-Fonts:
-- [Recursive](https://github.com/arrowtype/recursive) (OFL, subset to Latin) for Latin text and `RecursiveMono` for playback time.
-- [Phosphor Icons](https://phosphoricons.com) (MIT), bundled as Regular and Fill icon fonts and exposed through `AppIcons`.
-- Kalameh ([fontiran.com](https://fontiran.com)) for Persian text, used as the fallback for glyphs Recursive lacks.

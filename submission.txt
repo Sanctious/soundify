@@ -1,16 +1,16 @@
 پروژه میان‌ترم - Soundify
 
-سورس‌کد کامل پروژه (ریپازیتوری GitHub):
+# Source code
 https://github.com/Sanctious/soundify
 
-فایل نصبی APK (نسخه ریلیز، arm64-v8a):
+# Release
 https://github.com/Sanctious/soundify/releases/download/v0.1.0/soundify.apk
 
-فایل README.md:
+# README
 https://github.com/Sanctious/soundify/blob/main/README.md
 
-ویدئوی کوتاه تست قابلیت‌ها (ورود، بیومتریک، پخش موزیک، پس‌زمینه و نوتیفیکیشن):
+# Demo
 https://github.com/Sanctious/soundify/releases/download/v0.1.0/soundify-demo.mp4
 
-صفحه ریلیز (APK و ویدئو):
+# Release page
 https://github.com/Sanctious/soundify/releases/tag/v0.1.0
