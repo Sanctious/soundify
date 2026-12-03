@@ -1,9 +1,23 @@
 # Soundify
 
-Online music streaming app built with Flutter for Android (midterm project).
+Online music streaming app for Android, built with Flutter (midterm project).
+
+**Download:** the APK and a demo video are on the [latest release](https://github.com/Sanctious/soundify/releases/latest).
+
+## Features
+
+- Onboarding, registration with email verification code, login and password reset
+- Fingerprint / face unlock, plus root and emulator detection
+- Home, search and full catalog with paginated lists
+- Player with seek bar, queue, background playback and media notification controls
+- Favorites and playlists (create, edit, delete, add and remove tracks)
+- Profile editing
+- Persian UI with right-to-left layout
+
+## Backend
 
 - API: https://soundify.easyfound.ir/api/v1
-- API docs: https://soundify.easyfound.ir/docs (OpenAPI snapshot in `docs/api/openapi.json`)
+- Docs: https://soundify.easyfound.ir/docs (snapshot in `docs/api/openapi.json`)
 
 ## Requirements
 
@@ -21,16 +35,18 @@ flutter run
 ## Tests
 
 ```bash
-flutter test                      # offline unit tests
-SOUNDIFY_LIVE=1 flutter test test/live                      # catalog against the real server
+flutter test                                   # offline unit tests
+SOUNDIFY_LIVE=1 flutter test test/live         # catalog against the real server
 SOUNDIFY_LIVE=1 SOUNDIFY_EMAIL=you@example.com SOUNDIFY_PASSWORD=... \
-  flutter test test/live          # also favorites, playlists and profile (cleans up after itself)
+  flutter test test/live                       # also favorites, playlists and profile
 ```
 
-## Release build (arm64-v8a)
+The signed-in live tests clean up the data they create.
+
+## Release build
 
 ```bash
-flutter build apk --release --split-per-abi
+flutter build apk --release --split-per-abi --target-platform android-arm64
 # build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
@@ -43,25 +59,31 @@ lib/
 ├── core/
 │   ├── config/               # base URL, timeouts, constants
 │   ├── errors/               # app exception types
-│   ├── network/              # Dio client and interceptors
+│   ├── network/              # Dio client, interceptors, error mapping
 │   ├── router/               # go_router routes and auth redirects
+│   ├── security/             # biometric and device security checks
 │   ├── storage/              # secure token storage, preferences
-│   ├── theme/                # colors and dark theme
-│   ├── utils/                # formatters, debouncer
-│   └── widgets/              # loading / empty / error views
-├── shared/models/            # Track, Paginated<T>, ...
+│   ├── theme/                # colors, dark theme, icons
+│   ├── utils/                # validators, digits, formatters
+│   └── widgets/              # logo, toasts, dialogs, state views
+├── shared/
+│   ├── models/               # Track, Playlist, Paginated<T>, ...
+│   ├── shell/                # tab shell with the top dock and mini player
+│   ├── state/                # paginated list controller
+│   └── widgets/              # like button, track tiles, form fields
 └── features/
     ├── splash/
     ├── onboarding/
-    ├── auth/                 # login, register, OTP, password reset, biometric
+    ├── auth/                 # login, register, OTP, password reset, unlock
+    ├── catalog/              # tracks API
     ├── home/
     ├── search/
     ├── library/              # playlists and favorites
-    ├── player/               # audio handler, mini and fullscreen player
+    ├── player/               # playback controller, mini and full player
     └── profile/              # profile and security settings
 ```
 
-Each feature has `data/` (API calls, repositories) and `presentation/` (screens, widgets, Riverpod controllers).
+Features keep API calls and repositories in `data/`, and screens, widgets and Riverpod controllers in `presentation/`.
 
 ## Libraries
 
@@ -72,7 +94,7 @@ Each feature has `data/` (API calls, repositories) and `presentation/` (screens,
 | dio | HTTP client and interceptors |
 | flutter_secure_storage | Encrypted token storage |
 | shared_preferences | Non-sensitive flags (onboarding seen, biometric enabled) |
-| local_auth | Fingerprint / face login |
+| local_auth, local_auth_android | Fingerprint / face login |
 | safe_device | Root and emulator detection |
 | just_audio | Audio playback and streaming |
 | just_audio_background | Background playback and media notification |
@@ -80,6 +102,8 @@ Each feature has `data/` (API calls, repositories) and `presentation/` (screens,
 | cached_network_image | Cover image caching |
 | smooth_page_indicator | Onboarding slider indicator |
 | intl, flutter_localizations | Persian locale and RTL |
+
+`just_audio_background` is vendored in `third_party/` with small notification patches (see its `PATCHES.md`).
 
 Fonts:
 - [Recursive](https://github.com/arrowtype/recursive) (OFL, subset to Latin) for Latin text and `RecursiveMono` for playback time.
