@@ -33,7 +33,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const AppLogo(),
+            const AppLogo(size: 64),
             const SizedBox(height: 16),
             Text(AppConfig.appName, style: theme.textTheme.headlineMedium),
           ],

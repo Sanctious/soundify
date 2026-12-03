@@ -28,13 +28,16 @@ class _AddToPlaylistSheet extends ConsumerWidget {
   final Track track;
 
   Future<void> _add(BuildContext context, WidgetRef ref, Playlist p) async {
+    final playlists = ref.read(playlistsProvider.notifier);
     Navigator.pop(context);
-    await _addFromHost(ref, p);
+    await _addFromHost(playlists, p);
   }
 
-  Future<void> _addFromHost(WidgetRef ref, Playlist p) async {
+  /// Adds [track] using [playlists] read before the sheet closed, since this
+  /// sheet's ref is disposed once it is popped.
+  Future<void> _addFromHost(PlaylistsController playlists, Playlist p) async {
     try {
-      await ref.read(playlistsProvider.notifier).addTrack(p.id, track);
+      await playlists.addTrack(p.id, track);
       if (host.mounted) AppSnackbar.info(host, 'به «${p.name}» اضافه شد.');
     } on Object catch (e) {
       if (host.mounted) AppSnackbar.error(host, e);
@@ -42,9 +45,10 @@ class _AddToPlaylistSheet extends ConsumerWidget {
   }
 
   Future<void> _createAndAdd(BuildContext context, WidgetRef ref) async {
+    final playlists = ref.read(playlistsProvider.notifier);
     Navigator.pop(context);
     final created = await showPlaylistForm(host);
-    if (created != null) await _addFromHost(ref, created);
+    if (created != null) await _addFromHost(playlists, created);
   }
 
   @override

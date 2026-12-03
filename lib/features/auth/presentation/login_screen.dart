@@ -100,7 +100,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final security = ref.watch(deviceSecurityProvider).value;
     return AuthScaffold(
-      logo: const AppLogo(size: 64),
+      logo: const AppLogo(size: 48),
       title: 'ورود به Soundify',
       subtitle: 'برای شنیدن موسیقی وارد حساب کاربری خود شوید',
       showBack: false,

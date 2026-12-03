@@ -26,7 +26,7 @@ class _AppLogoPainter extends CustomPainter {
 
   final Color color;
 
-  static const _bounds = Rect.fromLTRB(27, 26, 82, 82);
+  static const _bounds = Rect.fromLTRB(34, 31, 74, 77);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -39,32 +39,35 @@ class _AppLogoPainter extends CustomPainter {
       ..scale(scale)
       ..translate(-_bounds.left, -_bounds.top);
 
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(
-      Path()
-        ..moveTo(48, 70)
-        ..lineTo(48, 30)
-        ..cubicTo(56, 30, 58, 40, 64, 40)
-        ..cubicTo(70, 40, 72, 32, 76, 32),
-      stroke,
-    );
-
+    final fill = Paint()..color = color;
     canvas
+      ..drawPath(
+        Path()
+          ..moveTo(50.74, 67.39)
+          ..lineTo(50.74, 37.33)
+          ..cubicTo(54.74, 37.33, 54.74, 42.33, 58.74, 42.33)
+          ..cubicTo(62.74, 42.33, 62.74, 37.33, 66.74, 37.33)
+          ..lineTo(67.74, 37.33),
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 6
+          ..strokeJoin = StrokeJoin.round,
+      )
       ..save()
-      ..translate(39, 71)
-      ..rotate(-18 * math.pi / 180)
+      ..translate(44, 68.83)
+      ..rotate(-20 * math.pi / 180)
       ..drawOval(
-        Rect.fromCenter(center: Offset.zero, width: 22, height: 18),
-        Paint()..color = color,
+        Rect.fromCenter(center: Offset.zero, width: 20, height: 15),
+        fill,
       )
       ..restore()
-      ..drawCircle(const Offset(76, 32), 5, Paint()..color = AppColors.accent)
-      ..drawCircle(const Offset(76, 32), 5, stroke..strokeWidth = 3);
+      ..drawCircle(const Offset(67.74, 37.33), 6, fill)
+      ..drawCircle(
+        const Offset(67.74, 37.33),
+        3,
+        Paint()..color = AppColors.accent,
+      );
   }
 
   @override
